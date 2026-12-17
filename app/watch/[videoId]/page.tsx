@@ -1,23 +1,25 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 
 import WatchPage from "@/components/watch/watch-page";
-import { Suspense } from "react";
+import { getVideo, videos } from "@/data/videos";
 
 interface PageProps {
-  params: Promise<{
-    videoId: string;
-  }>;
+  params: Promise<{ videoId: string }>;
 }
 
-export default function Page({ params }: PageProps) {
-  return (
-    <Suspense fallback={<div>Loading video...</div>}>
-      <WatchContent params={params} />
-    </Suspense>
-  );
+export function generateStaticParams() {
+  return videos.map((video) => ({ videoId: String(video.id) }));
 }
 
-async function WatchContent({ params }: PageProps) {
-  const { videoId } = await params;
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const video = getVideo(Number((await params).videoId));
+  return { title: video?.title };
+}
 
-  return <WatchPage videoId={videoId} />;
+export default async function Page({ params }: PageProps) {
+  const video = getVideo(Number((await params).videoId));
+  if (!video) notFound();
+
+  return <WatchPage video={video} />;
 }

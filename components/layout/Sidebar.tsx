@@ -1,171 +1,113 @@
-
 "use client";
 
-import {
-  Home,
-  Clapperboard,
-  PlaySquare,
-  UserRound,
-  History,
-  ListVideo,
-  Clock,
-  ThumbsUp,
-  ChevronDown,
-  Flame,
-  Music2,
-  Radio,
-  Gamepad2,
-  Trophy,
-  ShoppingBag,
-  Film,
-  Podcast,
-} from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Clock, History, Home, ThumbsUp, Users } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { getChannel } from "@/data/channels";
+import { useSubscriptions } from "@/lib/channels";
+import { cn } from "@/lib/utils";
 
 interface SidebarProps {
   isExpanded: boolean;
+  isMobileOpen: boolean;
+  onNavigate: () => void;
 }
 
 const mainLinks = [
-  { label: "Home", icon: Home },
-  { label: "Shorts", icon: Clapperboard },
-  { label: "Subscriptions", icon: PlaySquare },
+  { label: "Home", href: "/", icon: Home },
+  { label: "Subscriptions", href: "/subscriptions", icon: Users },
 ];
 
 const personalLinks = [
-  { label: "History", icon: History },
-  { label: "Playlists", icon: ListVideo },
-  { label: "Your videos", icon: PlaySquare },
-  { label: "Watch later", icon: Clock },
-  { label: "Liked videos", icon: ThumbsUp },
+  { label: "History", href: "/history", icon: History },
+  { label: "Watch later", href: "/watch-later", icon: Clock },
+  { label: "Liked videos", href: "/liked-videos", icon: ThumbsUp },
 ];
 
-const exploreLinks = [
-  { label: "Trending", icon: Flame },
-  { label: "Music", icon: Music2 },
-  { label: "Live", icon: Radio },
-  { label: "Gaming", icon: Gamepad2 },
-  { label: "Sports", icon: Trophy },
-  { label: "Shopping", icon: ShoppingBag },
-  { label: "Movies & TV", icon: Film },
-  { label: "Podcasts", icon: Podcast },
-];
+export default function Sidebar({ isExpanded, isMobileOpen, onNavigate }: SidebarProps) {
+  const pathname = usePathname();
+  const subscribedChannels = useSubscriptions()
+    .flatMap(({ channelId }) => getChannel(channelId) ?? [])
+    .slice(0, 8);
 
-export default function Sidebar({ isExpanded }: SidebarProps) {
+  const renderLinks = (links: typeof personalLinks) =>
+    links.map(({ label, href, icon: Icon }) => {
+      const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
+
+      return (
+        <Link
+          key={href}
+          href={href}
+          onClick={onNavigate}
+          title={!isExpanded ? label : undefined}
+          aria-label={label}
+          aria-current={active ? "page" : undefined}
+          className={cn(
+            "flex h-10 w-full items-center rounded-lg transition-colors hover:bg-muted",
+            isExpanded ? "gap-6 px-3" : "md:justify-center md:px-0 gap-6 px-3",
+            active && "bg-muted font-medium"
+          )}
+        >
+          <Icon className="h-[22px] w-[22px] shrink-0" strokeWidth={1.8} />
+          <span className={cn("truncate text-sm", !isExpanded && "md:hidden")}>
+            {label}
+          </span>
+        </Link>
+      );
+    });
+
   return (
     <aside
-      className={`fixed left-0 top-16 z-40 h-[calc(100vh-4rem)] overflow-y-auto bg-white px-2 py-3 text-black transition-all duration-200 dark:bg-[#0f0f0f] dark:text-white ${
-        isExpanded ? "w-60" : "w-[72px]"
-      }`}
+      className={cn(
+        "fixed left-0 top-16 z-40 h-[calc(100vh-4rem)] overflow-y-auto overflow-x-hidden",
+        "bg-background transition-[width,transform] duration-200 ease-in-out scrollbar-hide",
+        "w-60 -translate-x-full md:translate-x-0",
+        isMobileOpen && "translate-x-0",
+        !isExpanded && "md:w-[72px]"
+      )}
     >
-      <nav className="flex flex-col gap-1">
+      <nav className="px-3 py-3">
+        <div className="space-y-1">{renderLinks(mainLinks)}</div>
 
-        {/* MAIN NAVIGATION */}
-        {mainLinks.map((item) => {
-          const Icon = item.icon;
-          const isActive = item.label === "Home";
+        <div className={cn("my-3 border-t", !isExpanded && "md:hidden")} />
 
-          return (
-            <Button
-              key={item.label}
-              variant="ghost"
-              className={`h-11 w-full justify-start gap-5 rounded-lg ${
-                !isExpanded ? "flex-col gap-1 h-[68px]" : "px-3"
-              } ${
-                isActive
-                  ? "bg-gray-100 font-semibold dark:bg-[#272727]"
-                  : ""
-              }`}
-            >
-              <Icon size={22} className="shrink-0" />
+        <div className="space-y-1">
+          <h3 className={cn("px-3 pb-2 pt-1 text-base font-semibold", !isExpanded && "md:hidden")}>
+            You
+          </h3>
+          {renderLinks(personalLinks)}
+        </div>
 
-              {isExpanded && (
-                <span className="text-sm font-normal">
-                  {item.label}
-                </span>
-              )}
-
-              {!isExpanded && (
-                <span className="text-[10px]">
-                  {item.label}
-                </span>
-              )}
-            </Button>
-          );
-        })}
-
-        {/* EXPANDED SECTIONS */}
-        {isExpanded && (
+        {subscribedChannels.length > 0 && (
           <>
-            <div className="my-3 border-t border-gray-200 dark:border-[#303030]" />
-
-            {/* YOU SECTION */}
-            <Button
-              variant="ghost"
-              className="h-10 justify-between rounded-lg px-3 text-base font-semibold"
-            >
-              <span className="flex items-center gap-2">
-                <UserRound size={21} />
-                You
-              </span>
-              <ChevronDown size={17} />
-            </Button>
-
-            {personalLinks.map((item) => {
-              const Icon = item.icon;
-
-              return (
-                <Button
-                  key={item.label}
-                  variant="ghost"
-                  className="h-10 justify-start gap-5 rounded-lg px-3"
+            <div className={cn("my-3 border-t", !isExpanded && "md:hidden")} />
+            <div className={cn("space-y-1", !isExpanded && "md:hidden")}>
+              <h3 className="px-3 pb-2 pt-1 text-base font-semibold">Subscriptions</h3>
+              {subscribedChannels.map((channel) => (
+                <Link
+                  key={channel.id}
+                  href={`/channel/${channel.id}`}
+                  onClick={onNavigate}
+                  className={cn(
+                    "flex h-10 items-center gap-4 rounded-lg px-3 text-sm transition-colors hover:bg-muted",
+                    pathname === `/channel/${channel.id}` && "bg-muted font-medium"
+                  )}
                 >
-                  <Icon size={21} />
-                  <span className="text-sm font-normal">
-                    {item.label}
-                  </span>
-                </Button>
-              );
-            })}
-
-            <div className="my-3 border-t border-gray-200 dark:border-[#303030]" />
-
-            {/* SUBSCRIPTIONS */}
-            <h3 className="px-3 py-2 text-base font-semibold">
-              Subscriptions
-            </h3>
-
-            <p className="px-3 py-3 text-xs text-muted-foreground">
-              Your subscribed channels will appear here.
-            </p>
-
-            <div className="my-3 border-t border-gray-200 dark:border-[#303030]" />
-
-            {/* EXPLORE */}
-            <h3 className="px-3 py-2 text-base font-semibold">
-              Explore
-            </h3>
-
-            {exploreLinks.map((item) => {
-              const Icon = item.icon;
-
-              return (
-                <Button
-                  key={item.label}
-                  variant="ghost"
-                  className="h-10 justify-start gap-5 rounded-lg px-3"
-                >
-                  <Icon size={21} />
-                  <span className="text-sm font-normal">
-                    {item.label}
-                  </span>
-                </Button>
-              );
-            })}
+                  <Avatar size="sm">
+                    <AvatarFallback className="bg-muted text-xs">{channel.avatar}</AvatarFallback>
+                  </Avatar>
+                  <span className="truncate">{channel.name}</span>
+                </Link>
+              ))}
+            </div>
           </>
         )}
 
+        <p className={cn("mt-6 px-3 text-xs text-muted-foreground", !isExpanded && "md:hidden")}>
+          © 2026 YouTube Clone
+        </p>
       </nav>
     </aside>
   );

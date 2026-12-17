@@ -1,34 +1,55 @@
-
 "use client";
 
-import { useState } from "react";
-import Header from "@/components/layout/Header";
-import Sidebar from "@/components/layout/Sidebar";
+import { useCallback, useState } from "react";
 
-export default function MainLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  const [isSidebarExpanded, setIsSidebarExpanded] = useState(false);
+import { ChannelProvider } from "@/components/channel/channel-provider";
+import Header from "@/components/layout/header";
+import Sidebar from "@/components/layout/sidebar";
+import { cn } from "@/lib/utils";
+
+const DESKTOP_QUERY = "(min-width: 768px)";
+
+export default function MainLayout({ children }: { children: React.ReactNode }) {
+  // Desktop: expanded sidebar vs. icon rail. Mobile: hidden vs. overlay drawer.
+  const [isExpanded, setIsExpanded] = useState(true);
+  const [isMobileOpen, setIsMobileOpen] = useState(false);
+
+  const toggleSidebar = useCallback(() => {
+    if (window.matchMedia(DESKTOP_QUERY).matches) {
+      setIsExpanded((value) => !value);
+    } else {
+      setIsMobileOpen((value) => !value);
+    }
+  }, []);
+
+  const closeMobileSidebar = useCallback(() => setIsMobileOpen(false), []);
 
   return (
-    <>
-      <Header
-        onMenuClick={() =>
-          setIsSidebarExpanded((prev) => !prev)
-        }
+    <ChannelProvider>
+      <Header onMenuClick={toggleSidebar} />
+
+      <Sidebar
+        isExpanded={isExpanded}
+        isMobileOpen={isMobileOpen}
+        onNavigate={closeMobileSidebar}
       />
 
-      <Sidebar isExpanded={isSidebarExpanded} />
+      {isMobileOpen && (
+        <div
+          className="fixed inset-0 top-16 z-30 bg-black/50 md:hidden"
+          onClick={closeMobileSidebar}
+          aria-hidden
+        />
+      )}
 
       <main
-        className={`min-h-screen pt-16 transition-all duration-200 ${
-          isSidebarExpanded ? "ml-60" : "ml-[72px]"
-        }`}
+        className={cn(
+          "min-h-screen pt-16 transition-[margin] duration-200",
+          isExpanded ? "md:ml-60" : "md:ml-[72px]"
+        )}
       >
         {children}
       </main>
-    </>
+    </ChannelProvider>
   );
 }

@@ -1,13 +1,76 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
-body {
-  background: white;
-  color: black;
+/* Dark mode follows the OS setting (Tailwind's default `dark:` variant). */
+:root {
+  color-scheme: light dark;
+  --background: #ffffff;
+  --foreground: #0f0f0f;
+  --popover: #ffffff;
+  --popover-foreground: #0f0f0f;
+  --primary: #0f0f0f;
+  --primary-foreground: #ffffff;
+  --secondary: #f2f2f2;
+  --secondary-foreground: #0f0f0f;
+  --muted: #f2f2f2;
+  --muted-foreground: #606060;
+  --accent: #e5e5e5;
+  --accent-foreground: #0f0f0f;
+  --destructive: #cc0000;
+  --border: #e5e5e5;
+  --input: #e5e5e5;
+  --ring: #3ea6ff;
 }
 
-.dark body {
-  background: #0f0f0f;
-  color: white;
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0f0f0f;
+    --foreground: #f1f1f1;
+    --popover: #282828;
+    --popover-foreground: #f1f1f1;
+    --primary: #f1f1f1;
+    --primary-foreground: #0f0f0f;
+    --secondary: #272727;
+    --secondary-foreground: #f1f1f1;
+    --muted: #272727;
+    --muted-foreground: #aaaaaa;
+    --accent: #3f3f3f;
+    --accent-foreground: #f1f1f1;
+    --destructive: #ff6b6b;
+    --border: #303030;
+    --input: #303030;
+    --ring: #3ea6ff;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  body {
+    background: var(--background);
+    color: var(--foreground);
+  }
 }
 
 .scrollbar-hide {

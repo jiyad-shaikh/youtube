@@ -4,21 +4,17 @@ import "./globals.css";
 import MainLayout from "@/components/layout/main-layout";
 
 export const metadata: Metadata = {
-  title: "YouTube Clone",
+  title: { default: "YouTube Clone", template: "%s · YouTube Clone" },
   description: "A YouTube-inspired video streaming platform",
 };
 
 export default function RootLayout({
   children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+}: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
       <body>
-        <MainLayout>
-          {children}
-        </MainLayout>
+        <MainLayout>{children}</MainLayout>
       </body>
     </html>
   );

@@ -1,36 +1,47 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# YouTube Clone
 
-## Getting Started
+A YouTube-style video site built with Next.js (App Router), React, Tailwind CSS v4 and shadcn/base-ui.
 
-First, run the development server:
+## Run
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
+npm run build && npm start
+npm run lint && npm run typecheck
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Features
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- Home feed with category filter and search (`/?q=...`)
+- Watch page with player, like / dislike, Watch later, share, comments, related videos
+- **Liked videos**, **Watch later** and **History** pages (shared list UI, searchable, removable, clearable)
+- Channels: channel pages (`/channel/[id]`), subscribe/unsubscribe, a **Subscriptions** page (channel filter + their videos) and a sidebar list of subscribed channels
+- "Create your channel" dialog: shown when a user without a channel clicks Subscribe, Your channel, Upload video or Go live; the user's own channel lives at `/channel/me`
+- Everything personal is stored in `localStorage` (keys `yt:history`, `yt:watch-later`, `yt:reactions`, `yt:subscriptions`, `yt:my-channel`), synced across components and tabs
+- Light/dark theme follows the OS setting
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Structure
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+app/                     routes (all statically generated)
+  page.tsx               home
+  watch/[videoId]/       watch page (+ generateStaticParams / metadata / 404)
+  history/  watch-later/  liked-videos/  subscriptions/
+  channel/[channelId]/  channel/me/
+components/
+  layout/                header, sidebar, main-layout
+  home/                  home-feed
+  channel/               channel-provider (create dialog + gate), channel-layout, subscribe-button, my-channel-page
+  subscriptions/         subscriptions-view
+  video/                 video-card, video-grid, category-bar
+  library/               library-page (shared list UI) + library-views
+  watch/                 watch-page, watch-actions, comments, related-videos, ...
+  ui/                    shadcn primitives (only the ones in use)
+data/videos.ts, channels.ts  sample data (replace videoUrl/thumbnail with real sources)
+lib/
+  create-store.ts        generic localStorage store (useSyncExternalStore)
+  library.ts             history / watch later / reactions API + hooks
+  channels.ts            subscriptions + the user's own channel
+  share.ts  format.ts  utils.ts
+```
